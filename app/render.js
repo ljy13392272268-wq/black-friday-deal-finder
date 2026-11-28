@@ -14,6 +14,13 @@ function percentOff(deal) {
   return Math.round(discountOf(deal) * 100) + "% off";
 }
 
+// The exact dollars saved, never rounded: the note may say "$100 off" as
+// a rough figure, but the price row shows the arithmetic (AirPods:
+// $100.99, Switch bundle: $50.01).
+function saveAmount(deal) {
+  return "Save " + money(deal.usual - deal.sale);
+}
+
 function categoryLabel(key) {
   const found = CATEGORIES.find((c) => c.key === key);
   return found ? found.label : key;
@@ -50,6 +57,8 @@ function cardHtml(deal) {
     money(deal.usual) +
     '</span><span class="pct">' +
     percentOff(deal) +
+    '</span><span class="save">' +
+    saveAmount(deal) +
     "</span></div>" +
     '<p class="card-note">' +
     deal.note +
@@ -132,6 +141,8 @@ function detailHtml(deal) {
     money(deal.usual) +
     '</span><span class="pct">' +
     percentOff(deal) +
+    '</span><span class="save">' +
+    saveAmount(deal) +
     "</span></div>" +
     '<p class="detail-note">' +
     deal.note +

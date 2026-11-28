@@ -151,6 +151,7 @@ body[data-view="detail"] header.hero p {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  cursor: pointer;
 }
 
 .card-top {
@@ -227,6 +228,12 @@ body[data-view="detail"] header.hero p {
 }
 
 .card-price .pct {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--green);
+}
+
+.card-price .save {
   font-size: 13px;
   font-weight: bold;
   color: var(--green);
@@ -310,6 +317,12 @@ body[data-view="detail"] header.hero p {
 }
 
 .detail-price .pct {
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--green);
+}
+
+.detail-price .save {
   font-size: 15px;
   font-weight: bold;
   color: var(--green);

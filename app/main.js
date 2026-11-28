@@ -110,32 +110,54 @@ function render() {
   lastView = route.view;
 }
 
+// A control change re-renders the list and takes the reader back to the
+// top of the results. Filtering shrinks the page, and the browser would
+// otherwise clamp the scroll and leave the reader at the bottom of the
+// new, shorter list. Hash navigation keeps its own path (render), so a
+// return from a detail page still restores the saved position. This is a
+// separate function on purpose: passing a flag through render would break,
+// because hashchange hands render an Event object (truthy) as its first
+// argument.
+function renderFromControl() {
+  render();
+  window.scrollTo(0, 0);
+}
+
 function bind() {
   document.getElementById("search").addEventListener("input", (event) => {
     settings.query = event.target.value;
-    render();
+    renderFromControl();
   });
   document.getElementById("categories").addEventListener("click", (event) => {
     const button = event.target.closest("button[data-category]");
     if (!button) return;
     settings.category = button.dataset.category;
-    render();
+    renderFromControl();
   });
   document.getElementById("store").addEventListener("change", (event) => {
     settings.store = event.target.value;
-    render();
+    renderFromControl();
   });
   document.getElementById("discount").addEventListener("change", (event) => {
     settings.minDiscount = Number(event.target.value);
-    render();
+    renderFromControl();
   });
   document.getElementById("signal").addEventListener("change", (event) => {
     settings.signal = event.target.value;
-    render();
+    renderFromControl();
   });
   document.getElementById("sort").addEventListener("change", (event) => {
     settings.sort = event.target.value;
-    render();
+    renderFromControl();
+  });
+  // The whole card opens its detail page. A link inside the card keeps
+  // its own job (the title goes to the detail, "View at" goes to the
+  // store). Delegated on #grid so re-rendering never loses the handler.
+  document.getElementById("grid").addEventListener("click", (event) => {
+    if (event.target.closest("a")) return;
+    const card = event.target.closest(".card");
+    if (!card) return;
+    location.hash = "#/deal/" + card.dataset.id;
   });
   window.addEventListener("hashchange", render);
 }

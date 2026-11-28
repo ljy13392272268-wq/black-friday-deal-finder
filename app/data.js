@@ -20,7 +20,7 @@
 // North Face Minoqua jacket (the store search returned 0 products). What
 // remains is 31 deals, each with a working store link.
 
-const CHECKED_AT = "2026-11-28 evening";
+const CHECKED_AT = "2026-11-28";
 
 const CATEGORIES = [
   { key: "tv", label: "TVs" },
