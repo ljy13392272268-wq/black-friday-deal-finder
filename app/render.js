@@ -56,7 +56,7 @@ function cardHtml(deal) {
     "</p>" +
     '<div class="card-foot"><span class="checked">Checked ' +
     deal.checked +
-    "</span>" +
+    " (UTC+8)</span>" +
     '<a class="go" href="' +
     deal.link +
     '" target="_blank" rel="noopener">View at ' +
@@ -148,7 +148,7 @@ function detailHtml(deal) {
     "</dd>" +
     "<dt>Price checked</dt><dd>" +
     deal.checked +
-    "</dd>" +
+    " (UTC+8)</dd>" +
     "</dl>" +
     '<p class="detail-go"><a class="go big" href="' +
     deal.link +

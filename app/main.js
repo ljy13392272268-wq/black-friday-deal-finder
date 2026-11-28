@@ -60,11 +60,19 @@ function syncControls() {
 let lastView = null;
 let savedScrollY = 0;
 
+// Keep the browser's own history scroll restoration out of the way:
+// this page manages its own scroll position on every route change.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
 function render() {
   const route = currentRoute();
   const listEl = document.getElementById("list-view");
   const detailEl = document.getElementById("detail-view");
   const countEl = document.getElementById("count");
+  // Read the scroll position FIRST, before switching the view: hiding
+  // the list controls changes the page height, and the browser's scroll
+  // anchoring then moves scrollY before it can be saved.
+  const currentScrollY = window.scrollY;
   syncControls();
   // The body carries the view, so the stylesheet can hide the list-only
   // controls (toolbar, categories, count, hero text) on a detail page.
@@ -75,7 +83,7 @@ function render() {
       location.hash = "#/";
       return;
     }
-    if (lastView === "list") savedScrollY = window.scrollY;
+    if (lastView === "list") savedScrollY = currentScrollY;
     listEl.hidden = true;
     detailEl.hidden = false;
     detailEl.innerHTML = detailHtml(deal);

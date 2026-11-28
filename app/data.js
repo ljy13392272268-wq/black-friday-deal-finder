@@ -1,6 +1,6 @@
 // Deal Lantern — Black Friday 2026 deal data.
 // Every deal below was found and checked by the agent in this session on the
-// evening of 2026-11-28 (America/New_York time shown as CST in the notes).
+// evening of 2026-11-28, Beijing time (UTC+8); the notes show it as CST.
 // Prices are the store's own sale price and its usual price as shown by the
 // store or by a deals roundup that names the store. The discount is computed
 // from those two prices, never typed in by hand. `signal` is the honest
@@ -9,8 +9,9 @@
 // `also` lists the same product at another store when the same source showed
 // it there at the same time.
 //
-// The store link of every deal is the store's own product page, opened on
-// the evening of 2026-11-28. Five candidates from the first research pass
+// The store link of every deal links to the store's own product page; prices
+// were read at the store or in a roundup that names it, on the evening of
+// 2026-11-28. Five candidates from the first research pass
 // were dropped after the link check, because a real deal finder never lists
 // a price it cannot tie to a product page: TCL 98-inch Q Series (only an
 // Open Box page remained), Galaxy A27 5G (no listing found), Breville Smart

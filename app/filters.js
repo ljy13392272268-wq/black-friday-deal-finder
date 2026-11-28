@@ -51,7 +51,13 @@ function applyFilters(deals, settings) {
 function applySort(deals, sortKey) {
   const list = deals.slice();
   if (sortKey === "discount") {
-    list.sort((a, b) => discountOf(b) - discountOf(a) || a.sale - b.sale);
+    // "most money saved": the biggest dollar cut first, then the
+    // biggest percentage. Distinct from "best", which leads with the
+    // percentage.
+    list.sort(
+      (a, b) =>
+        (b.usual - b.sale) - (a.usual - a.sale) || discountOf(b) - discountOf(a),
+    );
   } else if (sortKey === "price-low") {
     list.sort((a, b) => a.sale - b.sale);
   } else if (sortKey === "price-high") {
