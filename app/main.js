@@ -1,0 +1,124 @@
+// Deal Lantern — wiring and routing.
+// Reads the controls, filters and sorts the deals, and swaps between the
+// list view and one deal's detail view through the hash (#/ and #/deal/<id>).
+// The URL is the state: reloading or sharing a link shows the same view.
+
+const settings = {
+  query: "",
+  category: "all",
+  store: "all",
+  minDiscount: 0,
+  signal: "all",
+  sort: "best",
+};
+
+function currentRoute() {
+  const hash = location.hash || "#/";
+  const match = hash.match(/^#\/deal\/([\w-]+)$/);
+  if (match) return { view: "detail", id: match[1] };
+  return { view: "list" };
+}
+
+function fillSelects() {
+  const storeSelect = document.getElementById("store");
+  const stores = storeList(DEALS);
+  for (const store of stores) {
+    const option = document.createElement("option");
+    option.value = store;
+    option.textContent = store;
+    storeSelect.appendChild(option);
+  }
+  const catBar = document.getElementById("categories");
+  const counts = categoryCounts(DEALS);
+  const all = document.createElement("button");
+  all.type = "button";
+  all.dataset.category = "all";
+  all.textContent = "All (" + counts.all + ")";
+  catBar.appendChild(all);
+  for (const cat of CATEGORIES) {
+    if (!counts[cat.key]) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.category = cat.key;
+    button.textContent = cat.label + " (" + counts[cat.key] + ")";
+    catBar.appendChild(button);
+  }
+}
+
+function syncControls() {
+  document.getElementById("search").value = settings.query;
+  document.getElementById("store").value = settings.store;
+  document.getElementById("discount").value = String(settings.minDiscount);
+  document.getElementById("signal").value = settings.signal;
+  document.getElementById("sort").value = settings.sort;
+  const buttons = document.querySelectorAll("#categories button");
+  for (const button of buttons) {
+    button.classList.toggle("active", button.dataset.category === settings.category);
+  }
+}
+
+function render() {
+  const route = currentRoute();
+  const listEl = document.getElementById("list-view");
+  const detailEl = document.getElementById("detail-view");
+  const countEl = document.getElementById("count");
+  syncControls();
+  if (route.view === "detail") {
+    const deal = dealById(route.id);
+    if (!deal) {
+      location.hash = "#/";
+      return;
+    }
+    listEl.hidden = true;
+    detailEl.hidden = false;
+    detailEl.innerHTML = detailHtml(deal);
+    // Show the detail and hide the list; the count line is a list-view
+    // element, so it stays empty on a detail page.
+    countEl.textContent = "";
+    document.title = deal.name + " — Deal Lantern";
+  } else {
+    const filtered = applyFilters(DEALS, settings);
+    const sorted = applySort(filtered, settings.sort);
+    listEl.hidden = false;
+    detailEl.hidden = true;
+    document.getElementById("grid").innerHTML = gridHtml(sorted);
+    countEl.textContent =
+      sorted.length + " of " + DEALS.length + " deals · checked " + CHECKED_AT;
+    document.title = "Deal Lantern — Black Friday 2026";
+  }
+  window.scrollTo(0, 0);
+}
+
+function bind() {
+  document.getElementById("search").addEventListener("input", (event) => {
+    settings.query = event.target.value;
+    render();
+  });
+  document.getElementById("categories").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-category]");
+    if (!button) return;
+    settings.category = button.dataset.category;
+    render();
+  });
+  document.getElementById("store").addEventListener("change", (event) => {
+    settings.store = event.target.value;
+    render();
+  });
+  document.getElementById("discount").addEventListener("change", (event) => {
+    settings.minDiscount = Number(event.target.value);
+    render();
+  });
+  document.getElementById("signal").addEventListener("change", (event) => {
+    settings.signal = event.target.value;
+    render();
+  });
+  document.getElementById("sort").addEventListener("change", (event) => {
+    settings.sort = event.target.value;
+    render();
+  });
+  window.addEventListener("hashchange", render);
+}
+
+fillSelects();
+bind();
+render();

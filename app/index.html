@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deal Lantern — Black Friday 2026</title>
+  <meta name="description" content="Real Black Friday 2026 deals, each checked against its store on the evening of November 28, with an honest verdict on whether it is actually a deal.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1><span class="lamp">&#9679;</span> Deal Lantern</h1>
+      <p>Real Black Friday 2026 deals, checked deal by deal on the evening of
+      November 28. Every price was read at the store or in a deals roundup
+      that names the store, and every deal carries an honest verdict.</p>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="wrap">
+      <input id="search" type="search" placeholder="Search a product or store…" aria-label="Search deals">
+      <select id="store" aria-label="Filter by store">
+        <option value="all">All stores</option>
+      </select>
+      <select id="discount" aria-label="Filter by discount">
+        <option value="0">Any discount</option>
+        <option value="0.2">20% off or more</option>
+        <option value="0.4">40% off or more</option>
+        <option value="0.5">50% off or more</option>
+      </select>
+      <select id="signal" aria-label="Filter by verdict">
+        <option value="all">Any verdict</option>
+        <option value="new-low">New lows only</option>
+        <option value="strong">Strong prices only</option>
+        <option value="routine">Routine sales only</option>
+      </select>
+      <select id="sort" aria-label="Sort deals">
+        <option value="best">Sort: best first</option>
+        <option value="discount">Sort: biggest discount</option>
+        <option value="price-low">Sort: lowest price</option>
+        <option value="price-high">Sort: highest price</option>
+        <option value="signal">Sort: by verdict</option>
+      </select>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div id="categories" role="group" aria-label="Filter by category"></div>
+    <p id="count"></p>
+    <div id="list-view">
+      <div id="grid"></div>
+    </div>
+    <div id="detail-view" hidden></div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Deal Lantern is an independent roundup, not a store. Prices were read
+      on the evening of November 28, 2026 (US Central time) and can change or
+      sell out. The store page has the final price.</p>
+      <p>How a deal earns its verdict: NEW LOW means the lowest price the cited
+      source has tracked; STRONG PRICE is a deep cut with solid evidence;
+      ROUTINE SALE is a real discount, nothing extraordinary. No deal here is
+      invented, and no price is from before the sale opened.</p>
+      <p>Sources: CNN Underscored, Slickdeals, DealNews, TechResearchOnline,
+      Digital Trends, TradingView/Benzinga. Store links go to the store's own
+      product page.</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="filters.js"></script>
+  <script src="render.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
