@@ -119,6 +119,16 @@ header.hero p {
   border-color: var(--ink);
 }
 
+/* On a detail page the list controls do nothing, so they are hidden:
+   the toolbar, the category capsules, the count line and the hero text.
+   The brand and the detail's own "← All deals" link stay. */
+body[data-view="detail"] .toolbar,
+body[data-view="detail"] #categories,
+body[data-view="detail"] #count,
+body[data-view="detail"] header.hero p {
+  display: none;
+}
+
 #count {
   padding: 10px 20px 0;
   color: var(--ink-soft);
@@ -264,7 +274,8 @@ header.hero p {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 24px;
-  margin: 16px 20px;
+  max-width: 760px;
+  margin: 16px auto;
 }
 
 .detail h2 {
@@ -333,22 +344,65 @@ header.hero p {
   margin: 0 0 6px;
 }
 
-.also ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.also table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
 }
 
-.also li {
-  display: flex;
-  justify-content: space-between;
+.also th,
+.also td {
+  text-align: left;
   padding: 6px 0;
   border-top: 1px solid var(--line);
-  font-size: 15px;
+}
+
+.also th {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.also td:nth-child(2),
+.also td:nth-child(3),
+.also th:nth-child(2),
+.also th:nth-child(3) {
+  text-align: right;
+}
+
+.also td:nth-child(3) {
+  font-weight: bold;
+  color: var(--green);
+}
+
+.also .lowest {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--green);
+}
+
+.also-n {
+  font-weight: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-soft);
 }
 
 .detail-go {
   margin: 18px 0 0;
+}
+
+.detail-go .go {
+  display: inline-block;
+  background: var(--amber);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.detail-go .go:hover {
+  background: var(--amber-deep);
 }
 
 .crumbs {
@@ -379,6 +433,22 @@ footer p {
     font-size: 27px;
   }
 
+  /* The hero text and the wrapped capsule rows eat the first screen on
+     a phone: hide the text, let the capsules scroll in one line. The
+     five filter controls stay visible, as the rules require. */
+  header.hero p {
+    display: none;
+  }
+
+  #categories {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  #categories button {
+    flex-shrink: 0;
+  }
+
   #grid {
     grid-template-columns: 1fr;
   }
@@ -393,6 +463,14 @@ footer p {
 
   .detail h2 {
     font-size: 22px;
+  }
+
+  .detail-go .go {
+    display: block;
+    text-align: center;
+    min-height: 44px;
+    line-height: 44px;
+    padding: 0 20px;
   }
 
   .facts {

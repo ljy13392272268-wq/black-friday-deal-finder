@@ -15,11 +15,26 @@ function signalRank(deal) {
   return 2;
 }
 
+function categoryLabelText(key) {
+  // Same lookup as render.js's categoryLabel, kept local here so the
+  // search does not depend on the rendering file.
+  const found = CATEGORIES.find((c) => c.key === key);
+  return found ? found.label : key;
+}
+
 function matchesQuery(deal, query) {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  const hay = [deal.name, deal.store, deal.category].join(" ").toLowerCase();
-  return q.split(/\s+/).every((word) => hay.includes(word));
+  // Words from the name, store, category key and the category label the
+  // page itself shows, so searching a capsule's own words finds its deals.
+  const hay = [deal.name, deal.store, deal.category, categoryLabelText(deal.category)]
+    .join(" ")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  // Word-prefix match: "phones" finds the Phones & Watches deals but not
+  // "headphones", and "airpod" still finds AirPods.
+  return q.split(/\s+/).every((word) => hay.some((w) => w.startsWith(word)));
 }
 
 function applyFilters(deals, settings) {
@@ -44,10 +59,14 @@ function applySort(deals, sortKey) {
   } else if (sortKey === "signal") {
     list.sort((a, b) => signalRank(a) - signalRank(b) || discountOf(b) - discountOf(a));
   } else {
-    // "best": signal first, then discount, then price.
+    // "best": biggest discount first, then the most money saved, then
+    // the verdict. A 67% cut on a $299 pair of headphones outranks a
+    // new low on a $50 gadget, and "by verdict" keeps its own order.
     list.sort(
       (a, b) =>
-        signalRank(a) - signalRank(b) || discountOf(b) - discountOf(a) || a.sale - b.sale,
+        discountOf(b) - discountOf(a) ||
+        (b.usual - b.sale) - (a.usual - a.sale) ||
+        signalRank(a) - signalRank(b),
     );
   }
   return list;

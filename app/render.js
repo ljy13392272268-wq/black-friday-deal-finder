@@ -5,7 +5,9 @@
 // disagree.
 
 function money(n) {
-  return "$" + n.toFixed(2).replace(/\.00$/, "");
+  const parts = n.toFixed(2).replace(/\.00$/, "").split(".");
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return "$" + parts.join(".");
 }
 
 function percentOff(deal) {
@@ -23,12 +25,17 @@ function signalBadge(deal) {
 }
 
 function cardHtml(deal) {
+  const stores =
+    deal.also && deal.also.length > 0
+      ? ' <span class="also-n">&middot; ' + (deal.also.length + 1) + " stores</span>"
+      : "";
   return (
     '<article class="card" data-id="' +
     deal.id +
     '">' +
     '<div class="card-top"><span class="store">' +
     deal.store +
+    stores +
     "</span>" +
     signalBadge(deal) +
     "</div>" +
@@ -76,13 +83,31 @@ function dealById(id) {
 function alsoHtml(deal) {
   if (!deal.also || deal.also.length === 0) return "";
   const rows = deal.also
-    .map(
-      (row) =>
-        "<li><span>" + row.store + "</span><strong>" + money(row.price) + "</strong></li>",
-    )
+    .map((row) => {
+      const diff = row.price - deal.sale;
+      const delta =
+        diff === 0 ? "same price" : diff > 0 ? "+" + money(diff) : "−" + money(-diff);
+      return (
+        "<tr><td>" +
+        row.store +
+        "</td><td>" +
+        money(row.price) +
+        "</td><td>" +
+        delta +
+        "</td></tr>"
+      );
+    })
     .join("");
+  const cheapest = deal.also.every((row) => deal.sale <= row.price);
+  const lowest = cheapest
+    ? "<p class=\"lowest\">Lowest of " + (deal.also.length + 1) + " stores</p>"
+    : "";
   return (
-    '<section class="also"><h2>Same product elsewhere</h2><ul>' + rows + "</ul></section>"
+    '<section class="also"><h2>Same product elsewhere</h2><table><thead><tr><th>Store</th><th>Price</th><th>vs this deal</th></tr></thead><tbody>' +
+    rows +
+    "</tbody></table>" +
+    lowest +
+    "</section>"
   );
 }
 
@@ -111,20 +136,20 @@ function detailHtml(deal) {
     '<p class="detail-note">' +
     deal.note +
     "</p>" +
+    alsoHtml(deal) +
     '<dl class="facts">' +
     "<dt>Is it really a deal?</dt><dd>" +
     info.label +
     " — " +
     info.blurb +
     "</dd>" +
-    "<dt>Source</dt><dd>" +
+    "<dt>Deal source</dt><dd>" +
     deal.source +
     "</dd>" +
     "<dt>Price checked</dt><dd>" +
     deal.checked +
     "</dd>" +
     "</dl>" +
-    alsoHtml(deal) +
     '<p class="detail-go"><a class="go big" href="' +
     deal.link +
     '" target="_blank" rel="noopener">View at ' +

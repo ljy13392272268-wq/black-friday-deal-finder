@@ -57,18 +57,25 @@ function syncControls() {
   }
 }
 
+let lastView = null;
+let savedScrollY = 0;
+
 function render() {
   const route = currentRoute();
   const listEl = document.getElementById("list-view");
   const detailEl = document.getElementById("detail-view");
   const countEl = document.getElementById("count");
   syncControls();
+  // The body carries the view, so the stylesheet can hide the list-only
+  // controls (toolbar, categories, count, hero text) on a detail page.
+  document.body.dataset.view = route.view;
   if (route.view === "detail") {
     const deal = dealById(route.id);
     if (!deal) {
       location.hash = "#/";
       return;
     }
+    if (lastView === "list") savedScrollY = window.scrollY;
     listEl.hidden = true;
     detailEl.hidden = false;
     detailEl.innerHTML = detailHtml(deal);
@@ -76,6 +83,7 @@ function render() {
     // element, so it stays empty on a detail page.
     countEl.textContent = "";
     document.title = deal.name + " — Deal Lantern";
+    window.scrollTo(0, 0);
   } else {
     const filtered = applyFilters(DEALS, settings);
     const sorted = applySort(filtered, settings.sort);
@@ -85,8 +93,13 @@ function render() {
     countEl.textContent =
       sorted.length + " of " + DEALS.length + " deals · checked " + CHECKED_AT;
     document.title = "Deal Lantern — Black Friday 2026";
+    // Returning from a detail page restores the list position instead of
+    // dropping the reader back at the top. Re-rendering the same list
+    // (typing in the search box, changing a filter) leaves the scroll
+    // where it is.
+    if (lastView === "detail") window.scrollTo(0, savedScrollY);
   }
-  window.scrollTo(0, 0);
+  lastView = route.view;
 }
 
 function bind() {
