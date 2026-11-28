@@ -12,6 +12,11 @@ const settings = {
   sort: "best",
 };
 
+// The honest-verdict tally, counted from the deals themselves so the
+// count line can never disagree with the data.
+const SIGNAL_COUNTS = { "new-low": 0, strong: 0, routine: 0 };
+for (const deal of DEALS) SIGNAL_COUNTS[deal.signal]++;
+
 function currentRoute() {
   const hash = location.hash || "#/";
   const match = hash.match(/^#\/deal\/([\w-]+)$/);
@@ -101,13 +106,38 @@ function render() {
     // The "checked …" half never splits across lines: at 320px the date
     // used to break after "2026-11-". The numbers and the constant are
     // the only content here, so innerHTML is safe.
-    countEl.innerHTML =
-      sorted.length +
-      " of " +
-      DEALS.length +
-      ' deals · <span class="nowrap">checked ' +
-      CHECKED_AT +
-      "</span>";
+    // Unfiltered, the count line carries the honest-verdict tally: the
+    // new-low and routine deals never make the cover screenshot, so the
+    // numbers say them out loud. Any search or filter switches back to
+    // the "N of 31" form. The numbers and the constant are the only
+    // content here, so innerHTML is safe.
+    const unfiltered =
+      settings.query.trim() === "" &&
+      settings.category === "all" &&
+      settings.store === "all" &&
+      settings.minDiscount === 0 &&
+      settings.signal === "all";
+    if (unfiltered) {
+      countEl.innerHTML =
+        DEALS.length +
+        " deals · " +
+        SIGNAL_COUNTS["new-low"] +
+        " new lows · " +
+        SIGNAL_COUNTS.strong +
+        " strong prices · " +
+        SIGNAL_COUNTS.routine +
+        " routine sales · <span class=\"nowrap\">checked " +
+        CHECKED_AT +
+        "</span>";
+    } else {
+      countEl.innerHTML =
+        sorted.length +
+        " of " +
+        DEALS.length +
+        ' deals · <span class="nowrap">checked ' +
+        CHECKED_AT +
+        "</span>";
+    }
     // The Clear button is the escape hatch out of a filtered view: it
     // shows only when a filter (not the search box, which has its own
     // ×) is holding the list below 31.

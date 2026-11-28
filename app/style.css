@@ -175,7 +175,10 @@ body[data-view="detail"] header.hero p {
   color: var(--amber-deep);
   background: none;
   border: none;
-  padding: 0;
+  /* A bigger hit area with no visual move: the negative margin cancels
+     the padding in layout, so the button sits exactly where it did. */
+  padding: 6px 6px;
+  margin: -6px -6px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -541,6 +544,27 @@ footer p {
 
   .toolbar {
     position: static;
+  }
+
+  .toolbar .wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* The search is the main control, so it takes the full row; the four
+     selects pair up 2×2 below it. */
+  .toolbar input[type="search"] {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    /* 16px stops iOS from zooming the page when the search takes focus. */
+    font-size: 16px;
+  }
+
+  .toolbar select {
+    width: 100%;
+    min-width: 0;
   }
 
   .detail {
