@@ -34,7 +34,16 @@ function matchesQuery(deal, query) {
     .filter(Boolean);
   // Word-prefix match: "phones" finds the Phones & Watches deals but not
   // "headphones", and "airpod" still finds AirPods.
-  return q.split(/\s+/).every((word) => hay.some((w) => w.startsWith(word)));
+  const words = q.split(/\s+/);
+  if (words.every((word) => hay.some((w) => w.startsWith(word)))) return true;
+  // Fallback for a spaced-out word: "air pods" is one word in the data,
+  // so try it with the space removed before giving up. Never a substring
+  // match: that would let "phones" hit "headphones".
+  if (words.length > 1) {
+    const joined = q.replace(/\s+/g, "");
+    return hay.some((w) => w.startsWith(joined));
+  }
+  return false;
 }
 
 function applyFilters(deals, settings) {

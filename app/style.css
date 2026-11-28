@@ -41,8 +41,9 @@ header.hero {
 }
 
 header.hero .wrap,
+.toolbar .wrap,
 main.wrap,
-footer.wrap {
+footer .wrap {
   max-width: 1080px;
   margin: 0 auto;
 }
@@ -54,6 +55,18 @@ header.hero h1 {
 }
 
 header.hero h1 .lamp {
+  color: #fbbf24;
+}
+
+/* The kicker is the mobile first screen's only Black Friday cue: the
+   long lede is hidden below 560px, so without it the phone view is just
+   a wordmark and a search box. Hidden on desktop. */
+header.hero .kicker {
+  display: none;
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0.12em;
   color: #fbbf24;
 }
 
@@ -120,20 +133,42 @@ header.hero p {
 }
 
 /* On a detail page the list controls do nothing, so they are hidden:
-   the toolbar, the category capsules, the count line and the hero text.
+   the toolbar, the category capsules, the count row and the hero text.
    The brand and the detail's own "← All deals" link stay. */
 body[data-view="detail"] .toolbar,
 body[data-view="detail"] #categories,
-body[data-view="detail"] #count,
+body[data-view="detail"] #count-row,
 body[data-view="detail"] header.hero p {
   display: none;
 }
 
-#count {
+/* The count line and its Clear button share one row: the count on the
+   left, the button on the right, only when a filter is active. */
+#count-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
   padding: 10px 20px 0;
+}
+
+#count {
+  margin: 0;
   color: var(--ink-soft);
   font-size: 14px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+#clear-filters {
+  font: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--amber-deep);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 #grid {
@@ -239,6 +274,19 @@ body[data-view="detail"] header.hero p {
   color: var(--green);
 }
 
+/* The cross-store conclusion, only on the 8 cards that carry another
+   store's price. No empty row is reserved on the other 23 cards. */
+.compare {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.compare .lowest-n {
+  font-weight: bold;
+  color: var(--green);
+}
+
 .card-note {
   margin: 0;
   font-size: 14px;
@@ -246,14 +294,24 @@ body[data-view="detail"] header.hero p {
   flex: 1;
 }
 
+/* The compare line lives in the foot's first row: putting it under the
+   price pushed the note down on the 8 compared cards only, so the notes
+   in a row no longer started together. The note keeps flex:1, so the
+   foot (and the compare line) still sit at the bottom of every card. */
 .card-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-size: 12px;
+}
+
+.card-foot-row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
-  font-size: 12px;
 }
 
 .checked {
@@ -302,6 +360,14 @@ body[data-view="detail"] header.hero p {
   display: flex;
   align-items: baseline;
   gap: 10px;
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+/* Each price unit stays whole when the row wraps: "40% off" and
+   "Save $800" never split in the middle. */
+.detail-price span {
+  white-space: nowrap;
 }
 
 .detail-price .sale {
@@ -394,13 +460,6 @@ body[data-view="detail"] header.hero p {
   color: var(--green);
 }
 
-.also-n {
-  font-weight: normal;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink-soft);
-}
-
 .detail-go {
   margin: 18px 0 0;
 }
@@ -447,10 +506,15 @@ footer p {
   }
 
   /* The hero text and the wrapped capsule rows eat the first screen on
-     a phone: hide the text, let the capsules scroll in one line. The
-     five filter controls stay visible, as the rules require. */
-  header.hero p {
+     a phone: hide the lede, let the capsules scroll in one line. The
+     five filter controls stay visible, as the rules require. The
+     kicker stays: it is the phone view's only Black Friday cue. */
+  header.hero .lede {
     display: none;
+  }
+
+  header.hero .kicker {
+    display: block;
   }
 
   #categories {
@@ -492,5 +556,13 @@ footer p {
 
   .facts dd {
     margin-bottom: 8px;
+  }
+}
+
+/* At 320px the detail sale is one size smaller so the price row wraps
+   as whole units instead of splitting a phrase. */
+@media (max-width: 340px) {
+  .detail-price .sale {
+    font-size: 30px;
   }
 }

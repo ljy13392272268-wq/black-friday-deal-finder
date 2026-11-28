@@ -31,18 +31,58 @@ function signalBadge(deal) {
   return '<span class="signal signal-' + deal.signal + '">' + info.label + "</span>";
 }
 
+// The cheapest price for this product across the main store and the
+// other stores that carry it. On a tie the other store is named: it is
+// the proof the price exists elsewhere, not only at the main store.
+function lowestStore(deal) {
+  let best = { store: deal.store, price: deal.sale };
+  for (const row of deal.also || []) {
+    if (row.price < best.price) {
+      best = { store: row.store, price: row.price };
+    } else if (row.price === best.price && best.store === deal.store) {
+      best = { store: row.store, price: row.price };
+    }
+  }
+  return best;
+}
+
+// The cross-store line on a card: the lowest price found anywhere for
+// this product, and one store that has it. When the main store is not
+// the cheapest (not the case in the frozen data), the line says so
+// instead of claiming a lowest that is not this deal's price.
+function compareHtml(deal) {
+  if (!deal.also || deal.also.length === 0) return "";
+  const best = lowestStore(deal);
+  const n = deal.also.length + 1;
+  if (best.price < deal.sale) {
+    return (
+      '<p class="compare">' +
+      n +
+      " stores compared &middot; " +
+      best.store +
+      " " +
+      money(best.price) +
+      "</p>"
+    );
+  }
+  return (
+    '<p class="compare"><span class="lowest-n">Lowest of ' +
+    n +
+    " stores</span> &middot; " +
+    best.store +
+    " " +
+    money(best.price) +
+    "</p>"
+  );
+}
+
 function cardHtml(deal) {
-  const stores =
-    deal.also && deal.also.length > 0
-      ? ' <span class="also-n">&middot; ' + (deal.also.length + 1) + " stores</span>"
-      : "";
   return (
     '<article class="card" data-id="' +
     deal.id +
     '">' +
     '<div class="card-top"><span class="store">' +
     deal.store +
-    stores +
     "</span>" +
     signalBadge(deal) +
     "</div>" +
@@ -63,14 +103,16 @@ function cardHtml(deal) {
     '<p class="card-note">' +
     deal.note +
     "</p>" +
-    '<div class="card-foot"><span class="checked">Checked ' +
+    '<div class="card-foot">' +
+    compareHtml(deal) +
+    '<div class="card-foot-row"><span class="checked">Checked ' +
     deal.checked +
     " (UTC+8)</span>" +
     '<a class="go" href="' +
     deal.link +
     '" target="_blank" rel="noopener">View at ' +
     deal.store +
-    " &rarr;</a></div>" +
+    " &rarr;</a></div></div>" +
     "</article>"
   );
 }
@@ -107,7 +149,7 @@ function alsoHtml(deal) {
       );
     })
     .join("");
-  const cheapest = deal.also.every((row) => deal.sale <= row.price);
+  const cheapest = lowestStore(deal).price === deal.sale;
   const lowest = cheapest
     ? "<p class=\"lowest\">Lowest of " + (deal.also.length + 1) + " stores</p>"
     : "";

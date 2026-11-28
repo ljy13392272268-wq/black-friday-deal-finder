@@ -100,6 +100,15 @@ function render() {
     document.getElementById("grid").innerHTML = gridHtml(sorted);
     countEl.textContent =
       sorted.length + " of " + DEALS.length + " deals · checked " + CHECKED_AT;
+    // The Clear button is the escape hatch out of a filtered view: it
+    // shows only when a filter (not the search box, which has its own
+    // ×) is holding the list below 31.
+    const clearBtn = document.getElementById("clear-filters");
+    clearBtn.hidden =
+      settings.category === "all" &&
+      settings.store === "all" &&
+      settings.minDiscount === 0 &&
+      settings.signal === "all";
     document.title = "Deal Lantern — Black Friday 2026";
     // Returning from a detail page restores the list position instead of
     // dropping the reader back at the top. Re-rendering the same list
@@ -148,6 +157,14 @@ function bind() {
   });
   document.getElementById("sort").addEventListener("change", (event) => {
     settings.sort = event.target.value;
+    renderFromControl();
+  });
+  document.getElementById("clear-filters").addEventListener("click", () => {
+    settings.category = "all";
+    settings.store = "all";
+    settings.minDiscount = 0;
+    settings.signal = "all";
+    settings.query = "";
     renderFromControl();
   });
   // The whole card opens its detail page. A link inside the card keeps
