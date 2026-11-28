@@ -37,15 +37,19 @@ a {
 header.hero {
   background: var(--ink);
   color: #f8fafc;
-  padding: 28px 20px 22px;
+  padding: 28px 0 22px;
 }
 
+/* The shared column: 1120 wide including its 20px side padding, so the
+   content column is 1080 everywhere and the padding lives in the wrap,
+   not in every section below it. */
 header.hero .wrap,
 .toolbar .wrap,
 main.wrap,
 footer .wrap {
-  max-width: 1080px;
+  max-width: 1120px;
   margin: 0 auto;
+  padding: 0 20px;
 }
 
 header.hero h1 {
@@ -79,7 +83,7 @@ header.hero p {
 .toolbar {
   background: var(--card);
   border-bottom: 1px solid var(--line);
-  padding: 14px 20px;
+  padding: 14px 0;
   position: sticky;
   top: 0;
   z-index: 5;
@@ -112,7 +116,7 @@ header.hero p {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 12px 20px 0;
+  padding: 12px 0 0;
 }
 
 #categories button {
@@ -149,7 +153,7 @@ body[data-view="detail"] header.hero p {
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-  padding: 10px 20px 0;
+  padding: 10px 0 0;
 }
 
 #count {
@@ -157,6 +161,11 @@ body[data-view="detail"] header.hero p {
   color: var(--ink-soft);
   font-size: 14px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* One unbreakable unit, used for the count's "checked …" half. */
+.nowrap {
+  white-space: nowrap;
 }
 
 #clear-filters {
@@ -175,7 +184,7 @@ body[data-view="detail"] header.hero p {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
-  padding: 16px 20px 8px;
+  padding: 16px 0 8px;
 }
 
 .card {
@@ -485,7 +494,7 @@ body[data-view="detail"] header.hero p {
 footer {
   border-top: 1px solid var(--line);
   margin-top: 24px;
-  padding: 18px 20px 28px;
+  padding: 18px 0 28px;
   color: var(--ink-soft);
   font-size: 13px;
 }

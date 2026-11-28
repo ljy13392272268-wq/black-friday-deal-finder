@@ -98,8 +98,16 @@ function render() {
     listEl.hidden = false;
     detailEl.hidden = true;
     document.getElementById("grid").innerHTML = gridHtml(sorted);
-    countEl.textContent =
-      sorted.length + " of " + DEALS.length + " deals · checked " + CHECKED_AT;
+    // The "checked …" half never splits across lines: at 320px the date
+    // used to break after "2026-11-". The numbers and the constant are
+    // the only content here, so innerHTML is safe.
+    countEl.innerHTML =
+      sorted.length +
+      " of " +
+      DEALS.length +
+      ' deals · <span class="nowrap">checked ' +
+      CHECKED_AT +
+      "</span>";
     // The Clear button is the escape hatch out of a filtered view: it
     // shows only when a filter (not the search box, which has its own
     // ×) is holding the list below 31.

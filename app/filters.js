@@ -23,24 +23,38 @@ function categoryLabelText(key) {
 }
 
 function matchesQuery(deal, query) {
-  const q = query.trim().toLowerCase();
+  // Apostrophes are stripped before splitting, so "Lowe's" stays one
+  // word ("lowes") instead of splitting into "lowe" + "s".
+  const clean = (s) => s.toLowerCase().replace(/['’]/g, "");
+  const q = clean(query.trim());
   if (!q) return true;
-  // Words from the name, store, category key and the category label the
-  // page itself shows, so searching a capsule's own words finds its deals.
-  const hay = [deal.name, deal.store, deal.category, categoryLabelText(deal.category)]
-    .join(" ")
-    .toLowerCase()
+  // The haystack is everything the card itself shows: name, main store,
+  // category key and label, and the other stores from the cross-store
+  // comparison. A store named on the card must be searchable, or the card
+  // contradicts its own search box.
+  const hay = clean(
+    [
+      deal.name,
+      deal.store,
+      deal.category,
+      categoryLabelText(deal.category),
+      ...(deal.also || []).map((row) => row.store),
+    ].join(" ")
+  )
     .split(/[^a-z0-9]+/)
     .filter(Boolean);
-  // Word-prefix match: "phones" finds the Phones & Watches deals but not
-  // "headphones", and "airpod" still finds AirPods.
-  const words = q.split(/\s+/);
+  // Word-prefix match, splitting the query on spaces and hyphens:
+  // "phones" finds the Phones & Watches deals but not "headphones",
+  // "airpod" still finds AirPods, and "55-inch" finds the 55-inch TVs.
+  // "&" is NOT a split point: "b&h" must not fall apart into "b" + "h"
+  // and match half the catalogue.
+  const words = q.split(/[\s-]+/).filter(Boolean);
   if (words.every((word) => hay.some((w) => w.startsWith(word)))) return true;
   // Fallback for a spaced-out word: "air pods" is one word in the data,
   // so try it with the space removed before giving up. Never a substring
   // match: that would let "phones" hit "headphones".
   if (words.length > 1) {
-    const joined = q.replace(/\s+/g, "");
+    const joined = q.replace(/[\s-]+/g, "");
     return hay.some((w) => w.startsWith(joined));
   }
   return false;
