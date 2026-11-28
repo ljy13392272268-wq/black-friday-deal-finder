@@ -23,11 +23,15 @@ function categoryLabelText(key) {
 }
 
 function matchesQuery(deal, query) {
-  // Apostrophes are stripped before splitting, so "Lowe's" stays one
-  // word ("lowes") instead of splitting into "lowe" + "s".
-  const clean = (s) => s.toLowerCase().replace(/['’]/g, "");
+  // Apostrophes and "&" are stripped before splitting, so "Lowe's"
+  // stays one word ("lowes") and "B&H" stays one word ("bh") instead
+  // of splitting into "b" + "h", which no card token starts with.
+  const clean = (s) => s.toLowerCase().replace(/['’&]/g, "");
   const q = clean(query.trim());
-  if (!q) return true;
+  // An empty box shows everything. A query that only cleans to nothing
+  // (just "&" or "'") matches nothing instead of everything.
+  if (!query.trim()) return true;
+  if (!q) return false;
   // The haystack is everything the card itself shows: name, main store,
   // category key and label, and the other stores from the cross-store
   // comparison. A store named on the card must be searchable, or the card
